@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LamBot: automated trading bot for OKX perpetual swaps</title>
+<meta name="description" content="LamBot watches OKX USDT perpetual swaps for sudden price spikes, enters with limit orders and manages every exit automatically.">
+<meta property="og:title" content="LamBot">
+<meta property="og:description" content="Automated trading bot for OKX USDT perpetual swaps.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2314323a'/><path d='M4 11h9l4 14 3-14h8' fill='none' stroke='%23f2b441' stroke-width='3' stroke-linejoin='round'/></svg>">
+<style>
+:root{--bg:#f3f6f5;--ink:#14323a;--soft:#4c656b;--line:#c9d5d4;--panel:#14323a;--amber:#f2b441;--teal:#0b7a75;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.6 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+.w{max-width:68rem;margin:0 auto;padding:0 1.5rem}
+header .w{display:flex;flex-wrap:wrap;gap:.5rem 1.75rem;align-items:center;padding-top:1.25rem;padding-bottom:1.25rem}
+.logo{font-weight:700;font-size:1.25rem;margin-right:auto}
+a{color:var(--teal);text-underline-offset:.2em}
+header a{color:var(--ink);text-decoration:none}
+header a:hover{text-decoration:underline}
+a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.2rem,5.5vw,3.75rem);letter-spacing:-.025em;max-width:17ch}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);letter-spacing:-.015em}
+h3{font-size:1.125rem}
+p{margin:0;max-width:62ch}
+.hero{padding-top:3.5rem;padding-bottom:4rem}
+.hero p{font-size:1.2rem;color:var(--soft);margin:1.25rem 0 1.75rem}
+.btn{display:inline-block;background:var(--ink);color:#fff;padding:.75rem 1.35rem;border-radius:.4rem;text-decoration:none;font-weight:600}
+.btn:hover{background:var(--teal)}
+figure{margin:3rem 0 0;background:var(--panel);border-radius:.75rem;padding:1.25rem;color:#dbe7e6}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:.95rem;padding:.75rem .25rem 0;color:#b4c8c8}
+section{padding:3.5rem 0;border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:2rem 3rem}
+ol,ul{margin:0;padding:0;list-style:none}
+.rows li{padding:1.15rem 0;border-bottom:1px solid var(--line)}
+.rows li:first-child{padding-top:.25rem}
+.rows li:last-child{border:0;padding-bottom:0}
+.rows p{color:var(--soft);margin-top:.3rem}
+.steps{counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding-left:2.75rem}
+.steps li::before{content:counter(s);position:absolute;left:0;font-weight:700;color:var(--teal);font-size:1.125rem;line-height:1.15}
+.stack p+p{margin-top:1rem}
+.risk{background:#fbeccb;border-top:0}
+footer{padding:2rem 0 3rem;color:var(--soft);font-size:.95rem}
+footer p+p{margin-top:.5rem}
+@media(max-width:46rem){.two{grid-template-columns:minmax(0,1fr)}.hero{padding-top:2rem}figure{padding:.75rem}figure text{font-size:30px}}
+</style>
+</head>
+<body>
+<header><div class="w"><span class="logo">LamBot</span><a href="#how">How it works</a><a href="#start">Getting started</a><a href="#risk">Risks</a></div></header>
+<main>
+<div class="w hero">
+<h1>A trading bot that waits for the spike</h1>
+<p>LamBot trades USDT perpetual swaps on OKX. It watches the market for sudden price moves, enters against them with limit orders, and manages every exit on its own.</p>
+<a class="btn" href="https://github.com/ivanov-as/lambot-site/issues/new">Request access</a>
+<figure>
+<svg viewBox="0 0 900 330" role="img" aria-label="Illustration: price drops sharply, fills a limit buy order below the market, then rebounds to the take-profit order">
+<g fill="none" stroke-width="2" stroke-dasharray="7 7">
+<path d="M20 60H445" stroke="#7fa3a5"/>
+<path d="M20 225H445" stroke="#f2b441"/>
+<path d="M480 150H880" stroke="#5fd0b5"/>
+<path d="M480 300H880" stroke="#f08a7b"/>
+</g>
+<path d="M20 128L60 120 95 132 135 118 175 126 215 114 255 125 295 117 335 129 375 120 415 126 440 134 462 262 484 196 510 210 540 180 575 188 610 164 640 172 668 150" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="455.6" cy="225" r="8" fill="#f2b441"/><circle cx="668" cy="150" r="8" fill="#5fd0b5"/>
+<g font-family="Segoe UI,system-ui,sans-serif" font-size="19">
+<text x="20" y="46" fill="#a9c3c4">Limit sell order</text>
+<text x="20" y="252" fill="#f2b441">Limit buy order</text>
+<text x="690" y="137" fill="#5fd0b5">Take-profit order</text>
+<text x="690" y="287" fill="#f08a7b">Stop-loss</text>
+</g>
+</svg>
+<figcaption>Simplified illustration of one long trade. Not real market data. Many trades do not rebound and close at a loss.</figcaption>
+</figure>
+</div>
+
+<section id="how"><div class="w two">
+<h2>How it works</h2>
+<ol class="rows steps">
+<li><h3>Detect</h3><p>A detector follows live trades across OKX perpetual swaps. A sharp move in price and volume, often caused by liquidations or a large market order, starts trading on that instrument.</p></li>
+<li><h3>Place</h3><p>The bot places limit orders on both sides of the market, away from the current price, and keeps moving them as the order book changes. It tries to avoid buying near recent highs and selling near recent lows.</p></li>
+<li><h3>Exit</h3><p>When an order fills, a take-profit order follows. If the price does not return in time, the position is closed at market.</p></li>
+<li><h3>Protect</h3><p>Each position has a stop-loss. A stop order can also be kept on the exchange itself, so it stays in place if the bot goes offline.</p></li>
+</ol>
+</div></section>
+
+<section><div class="w two">
+<h2>What is inside</h2>
+<ul class="rows">
+<li><h3>Machine learning for order size</h3><p>An optional model estimates how promising a trade is from recent market activity and past trades, then scales the order size. It does not choose the direction or guarantee a result.</p></li>
+<li><h3>Direct OKX connection</h3><p>Prices, orders and positions run over the official OKX REST and WebSocket APIs.</p></li>
+<li><h3>Control from Telegram</h3><p>Check status and results, stop the bot or close all positions from a chat.</p></li>
+<li><h3>Backtesting</h3><p>Strategy changes are tested on historical trades, using the same core calculations as the live bot.</p></li>
+</ul>
+</div></section>
+
+<section id="start"><div class="w two">
+<h2>Getting started</h2>
+<div class="stack">
+<p>LamBot runs on your own server and trades on your own OKX account. Your funds stay on the exchange.</p>
+<p>Create an OKX API key with read and trade permissions only. The bot does not need withdrawal permission, so leave it off. Your secret key and passphrase stay in the configuration on your server.</p>
+<p>Live trading requires a license. To check it, the bot sends your API key (without the secret) to the LamBot license server, along with results of closed trades. It does not send the secret key or passphrase there.</p>
+<p>To ask for access or get help, <a href="https://github.com/ivanov-as/lambot-site/issues/new">open an issue on GitHub</a>. Issues are public: never post API keys, secrets or account details.</p>
+</div>
+</div></section>
+
+<section id="risk" class="risk"><div class="w two">
+<h2>Risks</h2>
+<div class="stack">
+<p>Trading perpetual swaps with leverage is high risk. You can lose your entire balance.</p>
+<p>LamBot does not guarantee profit. Past or simulated results do not predict future ones. Stop-losses may fill at a worse price than expected, and software, network or exchange failures can cause losses.</p>
+<p>Nothing on this page is financial advice. Check that derivatives trading is allowed where you live.</p>
+</div>
+</div></section>
+</main>
+<footer><div class="w"><p>LamBot is an independent project. It is not operated or endorsed by OKX. OKX is a trademark of its owner.</p></div></footer>
+</body>
+</html>
