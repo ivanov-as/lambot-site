@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LamBot: automated trading bot for OKX perpetual swaps</title>
-<meta name="description" content="LamBot watches OKX USDT perpetual swaps for sudden price spikes, enters with limit orders and manages every exit automatically.">
+<meta name="description" content="LamBot watches OKX USDT perpetual swaps for sudden price spikes, enters with limit orders, can size them with a machine learning model and manages every exit automatically.">
 <meta property="og:title" content="LamBot">
-<meta property="og:description" content="Automated trading bot for OKX USDT perpetual swaps.">
+<meta property="og:description" content="Automated trading bot for OKX USDT perpetual swaps with optional machine learning order sizing.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2314323a'/><path d='M4 11h9l4 14 3-14h8' fill='none' stroke='%23f2b441' stroke-width='3' stroke-linejoin='round'/></svg>">
 <style>
 :root{--bg:#f3f6f5;--ink:#14323a;--soft:#4c656b;--line:#c9d5d4;--panel:#14323a;--amber:#f2b441;--teal:#0b7a75;color-scheme:light}
@@ -53,7 +53,7 @@ footer p+p{margin-top:.5rem}
 <main>
 <div class="w hero">
 <h1>A trading bot that waits for the spike</h1>
-<p>LamBot trades USDT perpetual swaps on OKX. It watches the market for sudden price moves, enters against them with limit orders, and manages every exit on its own.</p>
+<p>LamBot trades USDT perpetual swaps on OKX. It watches the market for sudden price moves, enters against them with limit orders, and manages every exit on its own. An optional machine learning model can scale each order by how promising the setup looks.</p>
 <a class="btn" href="https://github.com/ivanov-as/lambot-site/issues/new">Request access</a>
 <figure>
 <svg viewBox="0 0 900 330" role="img" aria-label="Illustration: price drops sharply, fills a limit buy order below the market, then rebounds to the take-profit order">
@@ -80,6 +80,7 @@ footer p+p{margin-top:.5rem}
 <h2>How it works</h2>
 <ol class="rows steps">
 <li><h3>Detect</h3><p>A detector follows live trades across OKX perpetual swaps. A sharp move in price and volume, often caused by liquidations or a large market order, starts trading on that instrument.</p></li>
+<li><h3>Size</h3><p>With the machine learning model turned on, the bot scores each side of the market and makes the order larger or smaller. Without it, orders use the size you set.</p></li>
 <li><h3>Place</h3><p>The bot places limit orders on both sides of the market, away from the current price, and keeps moving them as the order book changes. It tries to avoid buying near recent highs and selling near recent lows.</p></li>
 <li><h3>Exit</h3><p>When an order fills, a take-profit order follows. If the price does not return in time, the position is closed at market.</p></li>
 <li><h3>Protect</h3><p>Each position has a stop-loss. A stop order can also be kept on the exchange itself, so it stays in place if the bot goes offline.</p></li>
@@ -89,7 +90,7 @@ footer p+p{margin-top:.5rem}
 <section><div class="w two">
 <h2>What is inside</h2>
 <ul class="rows">
-<li><h3>Machine learning for order size</h3><p>An optional model estimates how promising a trade is from recent market activity and past trades, then scales the order size. It does not choose the direction or guarantee a result.</p></li>
+<li><h3>Machine learning for order size</h3><p>The optional model is trained on simulated trades over historical market data. It looks at signals such as recent spikes, order distance, time of day and the latest trades on the instrument. It only affects order size: it does not choose the direction or guarantee a result.</p></li>
 <li><h3>Direct OKX connection</h3><p>Prices, orders and positions run over the official OKX REST and WebSocket APIs.</p></li>
 <li><h3>Control from Telegram</h3><p>Check status and results, stop the bot or close all positions from a chat.</p></li>
 <li><h3>Backtesting</h3><p>Strategy changes are tested on historical trades, using the same core calculations as the live bot.</p></li>
